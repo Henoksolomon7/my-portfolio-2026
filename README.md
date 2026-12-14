@@ -18,3 +18,5 @@ Flask + PostgreSQL. Public site at `/`, admin dashboard at `/admin`.
 - Run behind a production server (for example gunicorn) with HTTPS, and set `HTTPS=1`.
 - Add rate limiting to `/api/login` and `/api/inquiries`.
 - Back up the database and `static/uploads`.
+
+# my-portfolio-2026

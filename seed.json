@@ -1,0 +1,229 @@
+{
+ "profile": {
+  "name": "Alex Morgan",
+  "fullName": "Alex Morgan",
+  "availability": "Available for freelance projects",
+  "headline": "Crafting visual stories through motion.",
+  "subtitle": "Video Editor & Motion Designer specializing in cinematic storytelling, engaging content, and creative motion graphics.",
+  "title": "Video Editor & Motion Designer",
+  "statement": "Every cut should earn its place.",
+  "bio": "I shape raw footage into stories people finish watching.",
+  "photo": "",
+  "cvUrl": "",
+  "reelUrl": "",
+  "years": "5+ years",
+  "location": "Your city, Country",
+  "languages": "English"
+ },
+ "categories": [
+  "Short-form Videos",
+  "Long-form Videos",
+  "Motion Graphics",
+  "Commercials",
+  "Personal Projects"
+ ],
+ "projects": [
+  {
+   "title": "Night Market",
+   "category": "Commercials",
+   "year": 2026,
+   "description": "A 45-second spot for a street food brand.",
+   "tools": "Premiere Pro, DaVinci Resolve",
+   "c1": "#ff5c35",
+   "c2": "#3a1408",
+   "thumbnail": "",
+   "video": ""
+  },
+  {
+   "title": "Loop Theory",
+   "category": "Motion Graphics",
+   "year": 2026,
+   "description": "Kinetic type and shape animation for a product explainer.",
+   "tools": "After Effects, Illustrator",
+   "c1": "#7b5cff",
+   "c2": "#1a1240",
+   "thumbnail": "",
+   "video": ""
+  },
+  {
+   "title": "The Last Ferry",
+   "category": "Long-form Videos",
+   "year": 2025,
+   "description": "A short documentary about a night crew.",
+   "tools": "Premiere Pro, DaVinci Resolve",
+   "c1": "#3d8f9e",
+   "c2": "#0c262c",
+   "thumbnail": "",
+   "video": ""
+  },
+  {
+   "title": "Thirty Seconds Up",
+   "category": "Short-form Videos",
+   "year": 2025,
+   "description": "A vertical series with fast hooks and clean captions.",
+   "tools": "Premiere Pro, After Effects",
+   "c1": "#d8a12c",
+   "c2": "#33230a",
+   "thumbnail": "",
+   "video": ""
+  },
+  {
+   "title": "Paper Cities",
+   "category": "Personal Projects",
+   "year": 2024,
+   "description": "A personal 3D study of folding architecture.",
+   "tools": "Blender, After Effects",
+   "c1": "#c94f7c",
+   "c2": "#2d0d1c",
+   "thumbnail": "",
+   "video": ""
+  }
+ ],
+ "experience": [
+  {
+   "dates": "2023 to now",
+   "role": "Freelance Editor and Motion Designer",
+   "summary": "Brand films, social campaigns and explainers."
+  }
+ ],
+ "tools": [
+  {
+   "group": "Video Editing",
+   "items": [
+    {
+     "name": "Adobe Premiere Pro",
+     "level": 95
+    }
+   ]
+  },
+  {
+   "group": "Motion Graphics",
+   "items": [
+    {
+     "name": "Adobe After Effects",
+     "level": 90
+    }
+   ]
+  },
+  {
+   "group": "Color Grading",
+   "items": [
+    {
+     "name": "DaVinci Resolve",
+     "level": 85
+    }
+   ]
+  },
+  {
+   "group": "Graphic Design",
+   "items": [
+    {
+     "name": "Adobe Photoshop",
+     "level": 85
+    },
+    {
+     "name": "Adobe Illustrator",
+     "level": 75
+    }
+   ]
+  },
+  {
+   "group": "3D Animation",
+   "items": [
+    {
+     "name": "Blender",
+     "level": 70
+    },
+    {
+     "name": "Cinema 4D",
+     "level": 60
+    }
+   ]
+  }
+ ],
+ "services": [
+  {
+   "icon": "smartphone",
+   "title": "Short-form Video Editing",
+   "description": "Hooks, captions and pacing for Reels, Shorts and TikTok."
+  },
+  {
+   "icon": "film",
+   "title": "Long-form Video Editing",
+   "description": "Documentaries, interviews and episodes with a clear arc."
+  },
+  {
+   "icon": "shapes",
+   "title": "Motion Graphics & Animation",
+   "description": "Titles, explainers and animated brand elements."
+  },
+  {
+   "icon": "clapperboard",
+   "title": "Commercial Video Editing",
+   "description": "Tight spots built around one message."
+  },
+  {
+   "icon": "share-2",
+   "title": "Social Media Content",
+   "description": "Campaign sets re-cut for each platform."
+  },
+  {
+   "icon": "palette",
+   "title": "Color Grading & Visual Effects",
+   "description": "A consistent look, cleanup and compositing."
+  }
+ ],
+ "contacts": [
+  {
+   "icon": "mail",
+   "label": "Email",
+   "value": "hello@example.com",
+   "url": "mailto:hello@example.com"
+  },
+  {
+   "icon": "message-circle",
+   "label": "WhatsApp",
+   "value": "+000 000 000 000",
+   "url": "#contact"
+  },
+  {
+   "icon": "instagram",
+   "label": "Instagram",
+   "value": "@yourhandle",
+   "url": "#contact"
+  },
+  {
+   "icon": "youtube",
+   "label": "YouTube",
+   "value": "Your channel",
+   "url": "#contact"
+  },
+  {
+   "icon": "linkedin",
+   "label": "LinkedIn",
+   "value": "Your profile",
+   "url": "#contact"
+  },
+  {
+   "icon": "map-pin",
+   "label": "Location",
+   "value": "Your city, Country",
+   "url": "#contact"
+  }
+ ],
+ "site": {
+  "workHeading": "Selected work",
+  "aboutHeading": "Behind the edit.",
+  "skillsHeading": "Tools of my craft",
+  "servicesHeading": "What I can create",
+  "contactHeading": "Have a project in mind?",
+  "contactIntro": "I\u2019m taking on freelance edits and motion work. Tell me what you\u2019re making and when you need it.",
+  "footerText": "Video editing and motion design for stories worth watching.",
+  "budgets": [
+   "Under $500",
+   "$500 to $1,500",
+   "$1,500 to $5,000",
+   "Over $5,000"
+  ]
+ }
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABmnte | Video Editor and Motion Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#home" data-bind="name"></a>
+  <button class="btn" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"></nav>
+</header>
+<main>
+<section id="home">
+  <p class="status"><i></i><span data-bind="availability"></span></p>
+  <h1 data-bind="headline"></h1>
+  <div class="intro">
+    <p data-bind="subtitle"></p>
+    <div class="row">
+      <a class="btn primary" href="#work">Explore My Work</a>
+      <a class="btn" href="#contact">Contact Me</a>
+    </div>
+  </div>
+  <div class="reel" id="reel"></div>
+  <div class="track" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><s></s></div>
+</section>
+
+<section id="work">
+  <h2 data-site="workHeading">Selected work</h2>
+  <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+</section>
+
+<section id="about">
+  <h2 data-site="aboutHeading">Behind the edit.</h2>
+  <div class="split">
+    <div class="photo" id="photo"></div>
+    <div>
+      <h3 data-bind="fullName"></h3>
+      <p data-bind="title"></p>
+      <h3 style="margin:28px 0 12px;color:var(--accent)" data-bind="statement"></h3>
+      <p data-bind="bio"></p>
+      <dl id="facts"></dl>
+      <button class="btn" id="cv"><i data-lucide="download"></i>Download CV</button>
+    </div>
+  </div>
+  <div class="list" id="experience" style="margin-top:64px"></div>
+</section>
+
+<section id="skills"><h2 data-site="skillsHeading">Tools of my craft</h2><div class="list" id="tools"></div></section>
+<section id="services"><h2 data-site="servicesHeading">What I can create</h2><div class="services" id="serviceList"></div></section>
+
+<section id="contact">
+  <h2 data-site="contactHeading">Have a project in mind?</h2>
+  <div class="split">
+    <div>
+      <p data-site="contactIntro">I’m taking on freelance edits and motion work. Tell me what you’re making and when you need it.</p>
+      <ul class="links" id="contacts"></ul>
+    </div>
+    <form id="form">
+      <label>Name<input name="name" autocomplete="name" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Project type<select name="projectType" id="types" required></select></label>
+      <label>Budget range<select name="budget" id="budgets"><option>Under $500</option><option>$500 to $1,500</option><option>$1,500 to $5,000</option><option>Over $5,000</option></select></label>
+      <label class="full">Message<textarea name="message" rows="6" required></textarea></label>
+      <div class="full"><button class="btn primary">Send Inquiry</button><p id="formStatus" role="status"></p></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div><a class="logo" href="#home" data-bind="name"></a><p data-site="footerText">Video editing and motion design for stories worth watching.</p></div>
+  <div class="row" id="footNav"></div>
+  <div class="row" id="social"></div>
+  <a class="btn" href="#home">Back to top</a>
+  <p style="width:100%">© <span id="year"></span> <span data-bind="fullName"></span>. All rights reserved.</p>
+</footer>
+
+<dialog id="modal" aria-labelledby="mTitle">
+  <button class="btn" id="close">Close</button>
+  <div id="mBody"></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.454.0/dist/umd/lucide.min.js"></script>
+<script type="module" src="/static/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+/* ---------- Tokens and base ---------- */
+:root{--bg:#080808;--panel:#141414;--line:#2a2a2a;--text:#fff;--mute:#a3a3a3;--accent:#ff5c35;--pad:clamp(20px,5vw,72px);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:400 16px/1.65 "Instrument Sans",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:.95;text-transform:uppercase}
+h2{font-size:clamp(3rem,9vw,7.5rem);margin-bottom:40px}
+h3{font-size:1.8rem}
+a{color:inherit;text-decoration:none}
+p{color:var(--mute);max-width:62ch}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+section{padding:clamp(72px,11vw,150px) var(--pad) 0}
+svg.lucide{width:20px;height:20px;flex:none}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border:1px solid var(--line);border-radius:99px;background:none;cursor:pointer;font-weight:600;transition:.3s}
+.btn:hover{border-color:var(--accent);transform:translateY(-2px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#080808}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* ---------- Navigation ---------- */
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad);background:rgba(8,8,8,.85);backdrop-filter:blur(12px)}
+.logo{font-size:1.6rem}
+nav{display:flex;gap:28px;align-items:center}
+nav a:not(.btn):hover{color:var(--accent)}
+#menu{display:none}
+/* ---------- Hero and showreel ---------- */
+#home{min-height:100vh;padding-top:120px}
+.status{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+h1{font-size:clamp(3.4rem,11vw,10.5rem);max-width:11.5em;margin-bottom:28px}
+.word{display:inline-block}
+.intro{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;margin-bottom:40px}
+.reel{position:relative;aspect-ratio:2.39/1;overflow:hidden;background:var(--panel)}
+.media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:radial-gradient(circle at 70% 30%,var(--c1),transparent 55%),linear-gradient(135deg,var(--c2),#080808 75%);transition:transform .8s}
+.reel .media{inset:-8% 0;height:116%}
+.play{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:0;background:var(--accent);color:#080808;display:grid;place-items:center;cursor:pointer}
+.track{display:grid;grid-template-columns:3fr 2fr 4fr 1fr 3fr;gap:3px;margin-top:6px;position:relative}
+.track b{height:12px;background:var(--line)}
+.track s{position:absolute;top:-4px;bottom:-4px;left:0;width:2px;background:var(--accent)}
+/* ---------- Work grid ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.filters button[aria-pressed=true]{background:#fff;color:#080808}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:48px 20px}
+.card{grid-column:span 5;background:none;border:0;text-align:left;cursor:pointer}
+.card:nth-child(4n+1),.card:nth-child(4n){grid-column:span 7}
+.thumb{display:block;position:relative;height:clamp(240px,32vw,480px);overflow:hidden}
+.over{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px;background:linear-gradient(transparent 30%,rgba(0,0,0,.85));opacity:0;transition:.4s}
+.card:hover .over,.card:focus-visible .over{opacity:1}
+.card:hover .media{transform:scale(1.07)}
+.card h3{margin-top:16px}
+.meta{display:flex;justify-content:space-between;color:var(--mute)}
+/* ---------- About, tools, services ---------- */
+.split{display:grid;grid-template-columns:2fr 3fr;gap:clamp(28px,6vw,96px)}
+.photo{position:relative;aspect-ratio:4/5;--c1:#5a2a1e;--c2:#242424;display:grid;place-items:center}
+.photo span{position:relative;color:var(--mute)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 28px;margin:28px 0}
+dt{color:var(--mute)}
+.list>div{display:grid;grid-template-columns:1fr 2fr;gap:20px;padding:22px 0;border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{background:var(--panel);padding:14px 18px;min-width:220px}
+meter{display:block;width:100%;height:6px;margin-top:6px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2px}
+.services article{background:var(--panel);padding:32px;transition:background .3s}
+.services article:hover{background:#1e1412}
+.services svg.lucide{width:32px;height:32px;color:var(--accent);margin-bottom:36px}
+.services h3{margin-bottom:12px}
+/* ---------- Contact, footer, modal ---------- */
+form{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+label{display:grid;gap:6px;color:var(--mute)}
+.full{grid-column:1/-1}
+input,select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);padding:14px;color:#fff}
+.links{list-style:none;margin-top:28px}
+.links li{display:flex;gap:12px;align-items:center;padding:8px 0}
+footer{margin-top:120px;padding:48px var(--pad);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px}
+dialog{margin:auto;width:min(920px,94vw);max-height:92vh;background:var(--panel);color:#fff;border:1px solid var(--line);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.9)}
+.screen{position:relative;aspect-ratio:16/9;margin:14px 0;display:grid;place-items:center}
+.screen span{position:relative}
+/* ---------- Responsive ---------- */
+@media(max-width:860px){
+#menu{display:inline-flex}
+nav{display:none;position:absolute;inset:100% 0 auto;flex-direction:column;background:var(--bg);padding:24px}
+nav.open{display:flex}
+.split,.list>div,form{grid-template-columns:1fr}
+.card,.card:nth-child(n){grid-column:1/-1}
+.reel{aspect-ratio:4/5}
+.over{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Vertical short-form videos */
+.card.short{grid-column:span 4;align-self:start}
+.card.short .thumb{height:auto;aspect-ratio:9/16}
+.screen.short{aspect-ratio:9/16;width:min(100%,39vh);margin:14px auto}
+.screen video{object-fit:contain}
+@media(max-width:860px){.card.short{grid-column:span 6}}
+@media(max-width:520px){.card.short{grid-column:1/-1}}

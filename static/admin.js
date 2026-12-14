@@ -59,14 +59,98 @@ function input(parent, key, kind) {
     : /\.(mp4|webm)$/i.test(node.value) ? [h("video", { className: "preview", src: node.value, controls: true })] : []));
   const picker = h("input", { type: "file", accept: key === "cvUrl" ? ".pdf" : key === "video" || key === "reelUrl" ? ".mp4,.webm" : ".jpg,.jpeg,.png,.webp" });
   picker.onchange = async () => {
+  const file = picker.files[0];
+  if (!file) return;
+
+  const isVideo = key === "video" || key === "reelUrl";
+
+  if (isVideo) {
+    if (file.size > 200 * 1024 * 1024) {
+      toast("Video must be 200 MB or smaller.");
+      picker.value = "";
+      return;
+    }
+
+    toast("Preparing secure video upload…");
+
+    try {
+      // Ask Flask for a fresh Cloudinary signature.
+      const signed = await api("/api/admin/video-signature", "POST", {});
+
+      const chunkSize = 6 * 1024 * 1024;
+      const uploadId = crypto.randomUUID();
+
+      const uploadUrl =
+        `https://api.cloudinary.com/v1_1/${signed.cloud_name}/video/upload`;
+
+      let start = 0;
+      let result = null;
+
+      while (start < file.size) {
+        const end = Math.min(start + chunkSize, file.size) - 1;
+        const chunk = file.slice(start, end + 1);
+
+        const form = new FormData();
+        form.append("file", chunk, file.name);
+        form.append("api_key", signed.api_key);
+        form.append("timestamp", signed.timestamp);
+        form.append("signature", signed.signature);
+        form.append("folder", signed.folder);
+
+        const response = await fetch(uploadUrl, {
+          method: "POST",
+          headers: {
+            "X-Unique-Upload-Id": uploadId,
+            "Content-Range": `bytes ${start}-${end}/${file.size}`
+          },
+          body: form
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error?.message || "Cloudinary upload failed.");
+        }
+
+        result = data;
+        start = end + 1;
+
+        const percent = Math.round((start / file.size) * 100);
+        toast(`Uploading video… ${percent}%`);
+      }
+
+      if (!result || !result.secure_url) {
+        throw new Error("Cloudinary did not return a video URL.");
+      }
+
+      node.value = result.secure_url;
+      node.oninput();
+      show();
+      toast("Video uploaded. Save changes to publish it.");
+
+    } catch (error) {
+      console.error("Video upload failed:", error);
+      toast(error.message || "Video upload failed. Please try again.");
+    }
+
+  } else {
+    // Keep your existing server upload for images and PDF files.
     const form = new FormData();
-    form.append("file", picker.files[0]);
+    form.append("file", file);
+
     toast("Uploading…");
+
     try {
       node.value = (await api("/api/admin/upload", "POST", form)).url;
-      node.oninput(); show(); toast("Uploaded. Save changes to publish it.");
-    } catch { toast("Upload failed. Check the file type and keep it under 200 MB."); }
-  };
+      node.oninput();
+      show();
+      toast("Uploaded. Save changes to publish it.");
+    } catch (error) {
+      console.error(error);
+      toast("Upload failed. Check the file type.");
+    }
+  }
+};
   show();
   label.append(picker, preview);
   return label;
@@ -195,3 +279,4 @@ $("#save").onclick = async () => {
 $("#logout").onclick = async () => { await api("/api/logout", "POST"); mark(false); location.reload(); };
 onbeforeunload = e => { if (dirty) e.preventDefault(); };
 load().catch(() => signedIn(false));
+picker.onchang

@@ -13,15 +13,25 @@ const $=s=>document.querySelector(s), P=DATA.profile;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fill=(sel,list,fn)=>$(sel).innerHTML=list.map(fn).join("");
 const media=(url,c1="#ff5c35",c2="#2a1710")=>url?`<img class="media" src="${esc(url)}" alt="" loading="lazy">`:`<span class="media" style="--c1:${c1};--c2:${c2}"></span>`;
-const player=url=>`<video class="media" src="${esc(url)}" controls playsinline></video>`;
-
+const player=url=>`
+  <video class="media" controls playsinline preload="metadata">
+    <source src="${esc(url)}" type="${url.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4'}">
+    Your browser does not support this video.
+  </video>
+`;
 document.querySelectorAll("[data-bind]").forEach(el=>el.textContent=P[el.dataset.bind]);
 $("h1").innerHTML=P.headline.split(" ").map(w=>`<span class="word">${esc(w)}</span>`).join(" ");
 const links=[["home","Home"],["work","Work"],["about","About"],["skills","Tools & Skills"],["contact","Contact"]];
 const navHTML=links.map(([id,t])=>`<a href="#${id}">${t}</a>`).join("");
 $("#nav").innerHTML=navHTML+'<a class="btn primary" href="#contact">Let’s Work Together</a>';
 $("#footNav").innerHTML=navHTML;
-$("#reel").innerHTML=(P.reelUrl?`<video class="media" src="${esc(P.reelUrl)}" autoplay muted loop playsinline></video>`:media(""))+'<button class="play" aria-label="Play showreel"><i data-lucide="play"></i></button>';
+$("#reel").innerHTML=(
+  P.reelUrl
+    ? `<video class="media" autoplay muted loop playsinline preload="metadata">
+         <source src="${esc(P.reelUrl)}" type="${P.reelUrl.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4'}">
+       </video>`
+    : media("")
+) + '<button class="play" aria-label="Play showreel"><i data-lucide="play"></i></button>';
 $("#photo").innerHTML=media(P.photo,"#5a2a1e","#242424")+(P.photo?"":"<span>Your photograph</span>");
 fill("#facts",[["Experience",P.years],["Location",P.location],["Languages",P.languages]],([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`);
 fill("#experience",DATA.experience,([d,r,t])=>`<div><p>${esc(d)}</p><div><h3>${esc(r)}</h3><p>${esc(t)}</p></div></div>`);

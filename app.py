@@ -8,6 +8,8 @@ from werkzeug.security import check_password_hash
 from dotenv import load_dotenv
 import cloudinary
 from cloudinary import uploader
+import time
+from cloudinary.utils import api_sign_request
 load_dotenv()
 cloudinary.config(
     cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
@@ -125,7 +127,28 @@ def save_content():
         db.session.merge(Content(key=key, value=data[key]))
     db.session.commit()
     return {"ok": True}
+@app.post("/api/admin/video-signature")
+@admin_only
+def video_signature():
+    timestamp = int(time.time())
 
+    params = {
+        "timestamp": timestamp,
+        "folder": "portfolio"
+    }
+
+    signature = api_sign_request(
+        params,
+        os.getenv("CLOUDINARY_API_SECRET")
+    )
+
+    return jsonify({
+        "signature": signature,
+        "timestamp": timestamp,
+        "folder": "portfolio",
+        "api_key": os.getenv("CLOUDINARY_API_KEY"),
+        "cloud_name": os.getenv("CLOUDINARY_CLOUD_NAME")
+    })
 @app.post("/api/admin/upload")
 @admin_only
 def upload():
@@ -164,6 +187,7 @@ def upload():
         return jsonify({
             "error": "Upload failed. Please try again."
         }), 500
+
 @app.delete("/api/admin/inquiries/<int:item_id>")
 @admin_only
 def delete_inquiry(item_id):

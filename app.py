@@ -6,8 +6,15 @@ from flask import Flask, request, session, jsonify, render_template, abort
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import check_password_hash
 from dotenv import load_dotenv
-
+import cloudinary
+from cloudinary import uploader
 load_dotenv()
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 ROOT = Path(__file__).parent
 UPLOADS = ROOT / "static" / "uploads"
 ALLOWED = {".jpg", ".jpeg", ".png", ".webp", ".mp4", ".webm", ".pdf"}
@@ -123,14 +130,40 @@ def save_content():
 @admin_only
 def upload():
     file = request.files.get("file")
-    ext = Path(file.filename).suffix.lower() if file else ""
-    if ext not in ALLOWED:
-        abort(400)
-    UPLOADS.mkdir(parents=True, exist_ok=True)
-    name = uuid.uuid4().hex + ext
-    file.save(UPLOADS / name)
-    return {"url": f"/static/uploads/{name}"}
 
+    if not file or not file.filename:
+        abort(400, "No file selected.")
+
+    ext = Path(file.filename).suffix.lower()
+
+    if ext not in ALLOWED:
+        abort(400, "File type not allowed.")
+
+    try:
+        # Images and videos use different Cloudinary resource types.
+        if ext in {".mp4", ".webm"}:
+            result = uploader.upload_large(
+                file.stream,
+                resource_type="video",
+                folder="portfolio",
+                chunk_size=6_000_000
+            )
+        else:
+            result = uploader.upload(
+                file.stream,
+                resource_type="image",
+                folder="portfolio"
+            )
+
+        return jsonify({
+            "url": result["secure_url"]
+        })
+
+    except Exception:
+        app.logger.exception("Cloudinary upload failed")
+        return jsonify({
+            "error": "Upload failed. Please try again."
+        }), 500
 @app.delete("/api/admin/inquiries/<int:item_id>")
 @admin_only
 def delete_inquiry(item_id):

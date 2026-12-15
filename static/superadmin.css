@@ -1,0 +1,18 @@
+.who{word-break:break-all;font-size:12px}
+aside .button,aside form button{display:block;width:100%;text-align:center;margin-top:8px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:500;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--mute)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;background:#22222a}
+.badge.ok{background:#12301f;color:#7ee2a1}.badge.bad{background:#3a1717;color:#ff8a80}.badge.live{background:#ff5c3533;color:#ff9b82}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.toolbar input{flex:1;min-width:220px}.toolbar select{width:auto}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.row-actions button,.row-actions a{padding:6px 10px;font-size:13px}
+.pager{display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--mute)}
+dialog{background:var(--panel);color:#f5f5f6;border:1px solid var(--line);border-radius:14px;padding:24px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+dialog form{display:grid;gap:14px}

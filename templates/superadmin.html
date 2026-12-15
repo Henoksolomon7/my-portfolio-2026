@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Admin</title><link rel="stylesheet" href="/static/admin.css"><link rel="stylesheet" href="/static/superadmin.css"></head>
+<body>
+<div id="app">
+  <aside><strong>Super Admin</strong><p class="who">{{ email }}</p>
+    <nav id="nav" aria-label="Sections"></nav>
+    <a class="button" href="/admin">Original site editor</a><a class="button" href="/dashboard">My portfolio</a>
+    <form method="post" action="/auth/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Sign out</button></form>
+  </aside>
+  <main><header><h1 id="title"></h1></header><div id="view"></div></main>
+</div>
+<dialog id="confirm"><form method="dialog"><h2 id="cTitle"></h2><p id="cText"></p><label>Type the username to confirm<input id="cInput" autocomplete="off"></label>
+  <div class="tools"><button value="cancel">Cancel</button><button id="cOk" value="ok" class="danger" disabled>Delete permanently</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="/static/superadmin.js"></script>
+</body></html>

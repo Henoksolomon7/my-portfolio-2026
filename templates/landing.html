@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ brand }} | Portfolio websites for video editors and motion designers</title>
+<meta name="description" content="Build a cinematic portfolio website, upload your best edits and share one link with clients.">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/landing.css"></head>
+<body>
+<header><a class="logo" href="/">{{ brand }}</a>
+  <nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a>
+  {% if user %}<a class="btn" href="{{ '/superadmin' if user.role == 'super_admin' else '/dashboard' }}">Open dashboard</a>
+  {% else %}<a href="/auth/login">Sign in</a><a class="btn primary" href="/auth/register">Get started free</a>{% endif %}</nav></header>
+<main>
+<section class="hero">
+  <p class="eyebrow">For video editors and motion designers</p>
+  <h1>Your edits deserve a stage of their own.</h1>
+  <p class="lead">Build a cinematic portfolio website in minutes. Upload your best work, choose how it looks, and share one link with every client.</p>
+  <div class="row"><a class="btn primary" href="/auth/register">Create your free portfolio</a><a class="btn" href="/original">See an example</a></div>
+  <div class="strip" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><b></b></div>
+</section>
+
+<section id="features"><h2>Everything a client wants to see</h2>
+  <div class="cards">
+    <article><h3>Your own link</h3><p>Claim a username and get a public page at <code>/portfolio/yourname</code>.</p></article>
+    <article><h3>Widescreen and vertical</h3><p>Short-form work plays in a true 9:16 frame, long-form in 16:9.</p></article>
+    <article><h3>Private until ready</h3><p>Preview your page first, then publish or unpublish with one click.</p></article>
+    <article><h3>One simple dashboard</h3><p>Edit your bio, projects, skills, services and contact details in plain forms.</p></article>
+    <article><h3>Client inquiries</h3><p>Visitors send project requests from your page straight into your dashboard.</p></article>
+    <article><h3>Built for video</h3><p>Upload videos and thumbnails, with storage tracked for every account.</p></article>
+  </div></section>
+
+<section id="how"><h2>Live in three steps</h2>
+  <ol class="steps"><li><b>01</b><h3>Sign up</h3><p>Create a free account and pick your username.</p></li>
+  <li><b>02</b><h3>Add your work</h3><p>Upload your best projects and fill in your story.</p></li>
+  <li><b>03</b><h3>Publish and share</h3><p>Send your link in proposals, bios and messages.</p></li></ol></section>
+
+<section id="pricing"><h2>Start free</h2>
+  <div class="cards plans">
+    <article class="hot"><h3>Free</h3><p class="price">Available now</p><ul><li>One public portfolio</li><li>Your own portfolio link</li><li>200 MB of uploads</li><li>Contact inquiries</li></ul><a class="btn primary" href="/auth/register">Get started</a></article>
+    <article><h3>Pro</h3><p class="price">Coming soon</p><ul><li>More projects and storage</li><li>Premium templates</li><li>No platform branding</li><li>Portfolio analytics</li></ul></article>
+    <article><h3>Premium</h3><p class="price">Coming soon</p><ul><li>Everything in Pro</li><li>Your own domain name</li><li>Advanced analytics</li><li>Extra customization</li></ul></article>
+  </div></section>
+
+<section class="final"><h2>Ready to show your best cut?</h2><a class="btn primary" href="/auth/register">Create your free portfolio</a></section>
+</main>
+<footer><span>{{ brand }}</span><span><a href="/auth/login">Sign in</a> | <a href="/auth/register">Register</a></span></footer>
+</body></html>

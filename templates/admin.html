@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Studio Admin</title><link rel="stylesheet" href="/static/admin.css"></head>
+<title>Studio Admin</title><meta name="csrf" content="{{ csrf_token() if creator else '' }}"><link rel="stylesheet" href="/static/admin.css"></head>
 <body>
 <form id="login" hidden>
   <h1>Studio Admin</h1><p>Sign in to manage your portfolio.</p>
@@ -10,10 +10,11 @@
 <div id="app" hidden>
   <aside><strong>Studio Admin</strong><nav id="nav" aria-label="Sections"></nav><button id="logout">Sign out</button></aside>
   <main>
-    <header><h1 id="title"></h1><span id="state"></span><a class="button" href="/" target="_blank">View site</a><button class="primary" id="save" disabled>Save changes</button></header>
+    <header><h1 id="title"></h1><span id="state"></span><button id="publish" hidden></button><a class="button" href="/" target="_blank">View site</a><button class="primary" id="save" disabled>Save changes</button></header>
     <div id="view"></div>
   </main>
 </div>
 <div id="toast" role="status"></div>
+{% if creator %}<script>window.ADMIN_API="/api/me"</script>{% endif %}
 <script src="/static/admin.js"></script>
 </body></html>

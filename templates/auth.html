@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }}</title><link rel="stylesheet" href="/static/auth.css"></head>
+<body><main>
+<h1>{{ title }}</h1>
+{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% for f in forms %}
+<form method="post" action="{{ f.action }}">
+  {% if f.title %}<h2>{{ f.title }}</h2>{% endif %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for x in f.fields %}<label>{{ x.label }}<input name="{{ x.name }}" type="{{ x.type }}" autocomplete="{{ x.auto }}" value="{{ x.value if x.type != 'password' else '' }}" required></label>{% endfor %}
+  <button>{{ f.button }}</button>
+</form>
+{% endfor %}
+<nav>{% for text, href in links %}<a href="{{ href }}">{{ text }}</a>{% endfor %}</nav>
+</main></body></html>

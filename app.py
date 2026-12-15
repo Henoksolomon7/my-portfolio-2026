@@ -73,6 +73,39 @@ def admin_only(view):
         return view(*args, **kwargs)
     return wrapped
 
+from werkzeug.security import generate_password_hash
+from getpass import getpass
+
+@app.cli.command("reset-superadmin-password")
+def reset_superadmin_password():
+    """Safely reset the existing Super Admin password."""
+    email = click.prompt("Super Admin email").strip().lower()
+
+    user = User.query.filter_by(
+        email=email,
+        role="super_admin"
+    ).first()
+
+    if not user:
+        print("Super Admin account not found.")
+        return
+
+    password = getpass("Enter new password: ")
+    confirm = getpass("Confirm new password: ")
+
+    if password != confirm:
+        print("Passwords do not match.")
+        return
+
+    if len(password) < 10 or len(password) > 128:
+        print("Password must be 10–128 characters.")
+        return
+
+    user.password_hash = generate_password_hash(password)
+    db.session.commit()
+
+    print("Super Admin password successfully updated.")
+
 @app.get("/")
 def home():
     return render_template("landing.html", user=current_user(), brand=BRAND)

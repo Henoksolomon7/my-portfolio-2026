@@ -23,6 +23,17 @@ app.config.update(
     WTF_CSRF_CHECK_DEFAULT=False,
     RATELIMIT_STORAGE_URI=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
 )
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_pre_ping": True,
+    "pool_recycle": 300,
+    "pool_timeout": 30,
+    "pool_size": 3,
+    "max_overflow": 2,
+    "connect_args": {
+        "sslmode": "require",
+        "connect_timeout": 10
+    }
+}
 from extensions import db, migrate, csrf, limiter
 for extension in (db, csrf, limiter):
     extension.init_app(app)

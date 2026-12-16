@@ -19,6 +19,23 @@ URL_OK = re.compile(r"^(https?://|mailto:|tel:|/static/uploads/|#|$)", re.I)
 COLOR_OK = re.compile(r"^(#[0-9a-fA-F]{6})?$")
 URL_KEYS = {"url", "photo", "cvUrl", "reelUrl", "thumbnail", "video"}
 
+DRIVE_HOST = re.compile(r"^https?://(?:drive|docs)\.google\.com/", re.I)
+DRIVE_ID = re.compile(r"/file/d/([\w-]{10,})|[?&]id=([\w-]{10,})", re.I)
+MEDIA_KEYS = {"video", "reelUrl", "thumbnail", "photo"}
+
+def normalize(value, key=None):
+    """Turn any Google Drive file link into https://drive.google.com/file/d/ID/view. Folder links are rejected."""
+    if isinstance(value, dict):
+        return {k: normalize(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [normalize(v, key) for v in value]
+    if isinstance(value, str) and key in MEDIA_KEYS and DRIVE_HOST.match(value):
+        found = DRIVE_ID.search(value)
+        if not found:
+            abort(400)
+        return f"https://drive.google.com/file/d/{found.group(1) or found.group(2)}/view"
+    return value
+
 def creator_api(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
@@ -85,6 +102,7 @@ def save():
     data = request.get_json(silent=True)
     if not isinstance(data, dict) or any(type(data.get(k)) is not type(v) for k, v in SEED.items()) or len(json.dumps(data)) > 1_000_000:
         abort(400)
+    data = normalize(data)
     check(data)
     portfolio.data = data
     db.session.commit()

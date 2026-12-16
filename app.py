@@ -23,17 +23,6 @@ app.config.update(
     WTF_CSRF_CHECK_DEFAULT=False,
     RATELIMIT_STORAGE_URI=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
 )
-app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-    "pool_pre_ping": True,
-    "pool_recycle": 300,
-    "pool_timeout": 30,
-    "pool_size": 3,
-    "max_overflow": 2,
-    "connect_args": {
-        "sslmode": "require",
-        "connect_timeout": 10
-    }
-}
 from extensions import db, migrate, csrf, limiter
 for extension in (db, csrf, limiter):
     extension.init_app(app)
@@ -41,7 +30,7 @@ migrate.init_app(app, db)
 from models import User, Content, Inquiry, Portfolio
 from auth import auth, is_super_admin, current_user
 app.register_blueprint(auth)
-from portfolios import pf, public
+from portfolios import pf, public, normalize
 app.register_blueprint(pf)
 from superadmin import sa
 app.register_blueprint(sa)
@@ -72,39 +61,6 @@ def admin_only(view):
             abort(403)
         return view(*args, **kwargs)
     return wrapped
-
-from werkzeug.security import generate_password_hash
-from getpass import getpass
-
-@app.cli.command("reset-superadmin-password")
-def reset_superadmin_password():
-    """Safely reset the existing Super Admin password."""
-    email = click.prompt("Super Admin email").strip().lower()
-
-    user = User.query.filter_by(
-        email=email,
-        role="super_admin"
-    ).first()
-
-    if not user:
-        print("Super Admin account not found.")
-        return
-
-    password = getpass("Enter new password: ")
-    confirm = getpass("Confirm new password: ")
-
-    if password != confirm:
-        print("Passwords do not match.")
-        return
-
-    if len(password) < 10 or len(password) > 128:
-        print("Password must be 10–128 characters.")
-        return
-
-    user.password_hash = generate_password_hash(password)
-    db.session.commit()
-
-    print("Super Admin password successfully updated.")
 
 @app.get("/")
 def home():
@@ -166,6 +122,7 @@ def save_content():
     data, shape = request.get_json(silent=True), seed()
     if not isinstance(data, dict) or any(type(data.get(k)) is not type(v) for k, v in shape.items()):
         abort(400)
+    data = normalize(data)
     for key in shape:
         db.session.merge(Content(key=key, value=data[key]))
     db.session.commit()

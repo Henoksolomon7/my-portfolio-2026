@@ -92,3 +92,4 @@ nav.open{display:flex}
 .screen video{object-fit:contain}
 @media(max-width:860px){.card.short{grid-column:span 6}}
 @media(max-width:520px){.card.short{grid-column:1/-1}}
+iframe.media{border:0}

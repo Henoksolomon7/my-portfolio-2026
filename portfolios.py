@@ -21,10 +21,12 @@ URL_KEYS = {"url", "photo", "cvUrl", "reelUrl", "thumbnail", "video"}
 
 DRIVE_HOST = re.compile(r"^https?://(?:drive|docs)\.google\.com/", re.I)
 DRIVE_ID = re.compile(r"/file/d/([\w-]{10,})|[?&]id=([\w-]{10,})", re.I)
+YT_HOST = re.compile(r"^https?://(?:(?:www|m|music)\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be)/", re.I)
+YT_ID = re.compile(r"(?:youtu\.be/|/(?:shorts|embed|live)/|[?&]v=)([\w-]{11})(?![\w-])", re.I)
 MEDIA_KEYS = {"video", "reelUrl", "thumbnail", "photo"}
 
 def normalize(value, key=None):
-    """Turn any Google Drive file link into https://drive.google.com/file/d/ID/view. Folder links are rejected."""
+    """Store Google Drive and YouTube video links in one canonical form. Folder, playlist and channel links are rejected."""
     if isinstance(value, dict):
         return {k: normalize(v, k) for k, v in value.items()}
     if isinstance(value, list):
@@ -34,6 +36,11 @@ def normalize(value, key=None):
         if not found:
             abort(400)
         return f"https://drive.google.com/file/d/{found.group(1) or found.group(2)}/view"
+    if isinstance(value, str) and key in MEDIA_KEYS and YT_HOST.match(value):
+        found = YT_ID.search(value)  # playlist and channel links have no video ID and are rejected
+        if not found:
+            abort(400)
+        return f"https://www.youtube.com/watch?v={found.group(1)}"
     return value
 
 def creator_api(view):

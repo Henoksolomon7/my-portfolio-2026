@@ -1,4 +1,6 @@
 const $ = s => document.querySelector(s);
+const driveId = u => (/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]+)/.exec(u || "") || [])[1];
+const ytId = u => (/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u || "") || [])[1];
 const FILES = ["photo", "cvUrl", "reelUrl", "thumbnail", "video"];
 const LONG = ["contactIntro", "footerText", "bio", "description", "summary", "subtitle", "headline"];
 const LABELS = { workHeading: "Work section heading", aboutHeading: "About section heading", skillsHeading: "Skills section heading", servicesHeading: "Services section heading", contactHeading: "Contact section heading", contactIntro: "Contact introduction", footerText: "Footer text", budgets: "Budget options", fullName: "Full name", cvUrl: "CV file (PDF)", reelUrl: "Showreel video", c1: "Accent colour", c2: "Background colour", level: "Skill level (0 to 100)", url: "Link", icon: "Icon name (from lucide.dev)", thumbnail: "Thumbnail image", video: "Video file" };
@@ -56,7 +58,7 @@ function input(parent, key, kind) {
   if (!FILES.includes(key)) return label;
 
   const preview = h("div");
-  const show = () => preview.replaceChildren(...(/\.(jpe?g|png|webp)$/i.test(node.value) ? [h("img", { className: "preview", src: node.value, alt: "Preview" })]
+  const show = () => preview.replaceChildren(...(ytId(node.value) ? [h("img", { className: "preview", src: `https://i.ytimg.com/vi/${ytId(node.value)}/hqdefault.jpg`, alt: "YouTube preview" })] : driveId(node.value) ? [h("img", { className: "preview", src: `https://drive.google.com/thumbnail?id=${driveId(node.value)}&sz=w400`, alt: "Google Drive preview", referrerPolicy: "no-referrer" })] : /\.(jpe?g|png|webp)$/i.test(node.value) ? [h("img", { className: "preview", src: node.value, alt: "Preview" })]
     : /\.(mp4|webm)$/i.test(node.value) ? [h("video", { className: "preview", src: node.value, controls: true })] : []));
   const picker = h("input", { type: "file", accept: key === "cvUrl" ? ".pdf" : key === "video" || key === "reelUrl" ? ".mp4,.webm" : ".jpg,.jpeg,.png,.webp" });
   picker.onchange = async () => {
@@ -68,8 +70,13 @@ function input(parent, key, kind) {
       node.oninput(); show(); toast("Uploaded. Save changes to publish it.");
     } catch { toast("Upload failed. Check the file type and keep it under 200 MB."); }
   };
+  node.addEventListener("input", () => {
+    if (/drive\.google\.com\/drive\/folders/.test(node.value)) toast("That is a folder link. Open the file itself, choose Share, and paste that file's link.");
+    else if (/(youtube\.com|youtu\.be)/.test(node.value) && !ytId(node.value)) toast("Use the link to one video, not a playlist or channel.");
+    show();
+  });
   show();
-  label.append(picker, preview);
+  label.append(picker, h("small", { textContent: "Upload a file, or paste a Google Drive or YouTube link (Drive files must be shared with Anyone with the link)." }), preview);
   return label;
 }
 

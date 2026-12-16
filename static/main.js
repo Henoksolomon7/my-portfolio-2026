@@ -14,9 +14,11 @@ const $=s=>document.querySelector(s), P=DATA.profile;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fill=(sel,list,fn)=>$(sel).innerHTML=list.map(fn).join("");
 const driveId=u=>(/drive\.google\.com\/file\/d\/([\w-]+)/.exec(u||"")||[])[1];
-const picture=u=>driveId(u)?`https://drive.google.com/thumbnail?id=${driveId(u)}&sz=w1000`:u;
+const ytId=u=>(/youtube\.com\/watch\?v=([\w-]{11})/.exec(u||"")||[])[1];
+const embed=u=>driveId(u)||ytId(u);
+const picture=u=>driveId(u)?`https://drive.google.com/thumbnail?id=${driveId(u)}&sz=w1000`:ytId(u)?`https://i.ytimg.com/vi/${ytId(u)}/hqdefault.jpg`:u;
 const media=(url,c1="#ff5c35",c2="#2a1710")=>url?`<img class="media" src="${esc(picture(url))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="media" style="--c1:${esc(c1)};--c2:${esc(c2)}"></span>`;
-const player=url=>driveId(url)?`<iframe class="media" src="https://drive.google.com/file/d/${driveId(url)}/preview" title="Video player" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<video class="media" src="${esc(url)}" controls playsinline></video>`;
+const player=url=>driveId(url)?`<iframe class="media" src="https://drive.google.com/file/d/${driveId(url)}/preview" title="Video player" allow="autoplay; fullscreen" allowfullscreen></iframe>`:ytId(url)?`<iframe class="media" src="https://www.youtube-nocookie.com/embed/${ytId(url)}?rel=0&playsinline=1" title="Video player" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`:`<video class="media" src="${esc(url)}" controls playsinline></video>`;
 
 document.querySelectorAll("[data-bind]").forEach(el=>el.textContent=P[el.dataset.bind]);
 $("h1").innerHTML=P.headline.split(" ").map(w=>`<span class="word">${esc(w)}</span>`).join(" ");
@@ -24,7 +26,7 @@ const links=[["home","Home"],["work","Work"],["about","About"],["skills","Tools 
 const navHTML=links.map(([id,t])=>`<a href="#${id}">${t}</a>`).join("");
 $("#nav").innerHTML=navHTML+'<a class="btn primary" href="#contact">Let’s Work Together</a>';
 $("#footNav").innerHTML=navHTML;
-$("#reel").innerHTML=(P.reelUrl&&!driveId(P.reelUrl)?`<video class="media" src="${esc(P.reelUrl)}" autoplay muted loop playsinline></video>`:media(P.reelUrl||""))+'<button class="play" aria-label="Play showreel"><i data-lucide="play"></i></button>';
+$("#reel").innerHTML=(P.reelUrl&&!embed(P.reelUrl)?`<video class="media" src="${esc(P.reelUrl)}" autoplay muted loop playsinline></video>`:media(P.reelUrl||""))+'<button class="play" aria-label="Play showreel"><i data-lucide="play"></i></button>';
 $("#photo").innerHTML=media(P.photo,"#5a2a1e","#242424")+(P.photo?"":"<span>Your photograph</span>");
 fill("#facts",[["Experience",P.years],["Location",P.location],["Languages",P.languages]],([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`);
 fill("#experience",DATA.experience,([d,r,t])=>`<div><p>${esc(d)}</p><div><h3>${esc(r)}</h3><p>${esc(t)}</p></div></div>`);
@@ -43,7 +45,7 @@ $("#year").textContent=new Date().getFullYear();
 const motion=window.gsap&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
 function showProjects(filter=-1){
   fill("#grid",DATA.projects.map((p,i)=>[p,i]).filter(([p])=>filter<0||p.c===filter),([p,i])=>
-    `<button class="card ${p.category==="Short-form Videos"?"short":""}" data-i="${i}"><span class="thumb">${media(p.thumbnail||(driveId(p.video)?p.video:""),p.c1,p.c2)}<span class="over"><span>${esc(p.description)}</span><i data-lucide="play"></i></span></span><h3>${esc(p.title)}</h3><span class="meta"><span>${esc(DATA.categories[p.c])}</span><span>${+p.year}</span></span></button>`);
+    `<button class="card ${p.category==="Short-form Videos"?"short":""}" data-i="${i}"><span class="thumb">${media(p.thumbnail||(embed(p.video)?p.video:""),p.c1,p.c2)}<span class="over"><span>${esc(p.description)}</span><i data-lucide="play"></i></span></span><h3>${esc(p.title)}</h3><span class="meta"><span>${esc(DATA.categories[p.c])}</span><span>${+p.year}</span></span></button>`);
   window.lucide?.createIcons();
   if(motion){gsap.from(".card",{opacity:0,y:30,stagger:.08,duration:.6});window.ScrollTrigger&&ScrollTrigger.refresh();}
 }

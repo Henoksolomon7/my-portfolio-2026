@@ -159,10 +159,48 @@ def delete_inquiry(item_id):
     db.session.commit()
     return {"ok": True}
 
+
 @pf.get("/portfolio/<slug>")
 def page(slug):
-    public(slug)
-    return render_template("index.html", slug=slug.lower())
+    owner, portfolio = public(slug)
+
+    # Get the creator's profile information
+    profile = (portfolio.data or {}).get("profile", {})
+    profile_photo = profile.get("photo", "")
+    full_name = (
+        profile.get("fullName")
+        or owner.full_name
+        or owner.username
+    )
+
+    job_title = (
+        profile.get("title")
+        or "Video Editor and Motion Designer"
+    )
+
+    # Generate a description from the creator's content
+    description = (
+        profile.get("bio")
+        or profile.get("subtitle")
+        or f"{full_name} is a {job_title}. Explore their creative portfolio on FrameFolio."
+    )
+
+    description = " ".join(str(description).split())[:160]
+
+    seo_title = f"{full_name} | {job_title}"
+
+    canonical_url = (
+        f"https://framefolio.kz.ci/portfolio/{owner.username}"
+    )
+
+    return render_template(
+    "index.html",
+    slug=owner.username,
+    seo_title=seo_title,
+    seo_description=description,
+    canonical_url=canonical_url,
+    profile_photo=profile_photo,
+)
 
 @pf.get("/api/portfolio/<slug>")
 def data(slug):

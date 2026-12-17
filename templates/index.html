@@ -3,7 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alex Morgan | Video Editor and Motion Designer</title>
+
+<title>{{ seo_title|default('Video Editor & Motion Designer Portfolio | FrameFolio') }}</title>
+
+<meta name="description"
+      content="{{ seo_description|default('Discover creative video editing and motion design portfolios on FrameFolio.') }}">
+
+<meta name="robots" content="index, follow">
+
+{% if canonical_url %}
+<link rel="canonical" href="{{ canonical_url }}">
+{% endif %}
+
+<!-- Open Graph -->
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{{ seo_title|default('FrameFolio Portfolio') }}">
+<meta property="og:description" content="{{ seo_description|default('Discover creative portfolios on FrameFolio.') }}">
+{% if canonical_url %}
+<meta property="og:url" content="{{ canonical_url }}">
+{% endif %}
+<meta property="og:site_name" content="FrameFolio">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ seo_title|default('FrameFolio Portfolio') }}">
+<meta name="twitter:description" content="{{ seo_description|default('Discover creative portfolios on FrameFolio.') }}">
+
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/styles.css">
 </head>

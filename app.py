@@ -112,6 +112,18 @@ def sitemap():
 
     return Response(xml, mimetype="application/xml")
 
+@app.get("/robots.txt")
+def robots():
+    content = """User-agent: *
+Allow: /
+
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://framefolio.kz.ci/sitemap.xml
+"""
+    return Response(content, mimetype="text/plain")
+
 @app.get("/original")
 def original():
     return render_template("index.html")

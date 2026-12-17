@@ -2,8 +2,9 @@ import os, json, uuid, secrets, click
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from pathlib import Path
-from flask import Flask, request, session, jsonify, render_template, abort
+from flask import Flask, request, session, jsonify, render_template, abort, Response
 from werkzeug.security import check_password_hash
+from xml.sax.saxutils import escape
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -65,6 +66,51 @@ def admin_only(view):
 @app.get("/")
 def home():
     return render_template("landing.html", user=current_user(), brand=BRAND)
+
+@app.get("/sitemap.xml")
+def sitemap():
+    base_url = "https://framefolio.kz.ci"
+
+    # Include the public homepage.
+    urls = [
+        f"""<url>
+            <loc>{base_url}/</loc>
+        </url>"""
+    ]
+
+    # Find published portfolios belonging to active users.
+    portfolios = (
+        db.session.query(User.username, Portfolio.updated_at)
+        .join(Portfolio, Portfolio.user_id == User.id)
+        .filter(
+            Portfolio.published.is_(True),
+            User.is_active.is_(True)
+        )
+        .all()
+    )
+
+    for username, updated_at in portfolios:
+        portfolio_url = escape(
+            f"{base_url}/portfolio/{username}"
+        )
+
+        lastmod = ""
+        if updated_at:
+            lastmod = f"<lastmod>{updated_at.date().isoformat()}</lastmod>"
+
+        urls.append(f"""
+        <url>
+            <loc>{portfolio_url}</loc>
+            {lastmod}
+        </url>
+        """)
+
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        {''.join(urls)}
+    </urlset>"""
+
+    return Response(xml, mimetype="application/xml")
 
 @app.get("/original")
 def original():

@@ -70,24 +70,42 @@ def read_token(token):
     user = db.session.get(User, data["id"])
     return user if user and user.is_active and user.password_hash[-12:] == data["f"] else None
 
-def send_mail(to, subject, body):
+
+def send_mail(to, subject, body, html=None):
     host = os.getenv("SMTP_HOST")
-    if not host:  # development: no mail server configured
+
+    if not host:
         print(f"\n[mail to {to}] {subject}\n{body}\n")
         return
+
     message = EmailMessage()
-    message["From"], message["To"], message["Subject"] = os.environ["MAIL_FROM"], to, subject
+    message["From"] = os.environ["MAIL_FROM"]
+    message["To"] = to
+    message["Subject"] = subject
+
+    # Plain-text version
     message.set_content(body)
+
+    # HTML version (optional)
+    if html:
+        message.add_alternative(html, subtype="html")
+
     port = int(os.getenv("SMTP_PORT", "587"))
     context = ssl.create_default_context()
-    if port == 465:  # connection is encrypted from the start
+
+    if port == 465:
         smtp = smtplib.SMTP_SSL(host, port, context=context, timeout=15)
-    else:  # usually 587: start plain, then upgrade to an encrypted connection
+    else:
         smtp = smtplib.SMTP(host, port, timeout=15)
         smtp.starttls(context=context)
+
     with smtp:
-        smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
+        smtp.login(
+            os.environ["SMTP_USER"],
+            os.environ["SMTP_PASSWORD"]
+        )
         smtp.send_message(message)
+
 
 REGISTER = [field("full_name", "Full name", auto="name"), field("username", "Username (used in your portfolio link)", auto="username"),
             field("email", "Email", "email", "email"), field("password", "Password (10+ characters)", "password", "new-password")]
@@ -235,10 +253,38 @@ def google_enabled():
 def make_verify_token(user):
     return serializer("verify-email").dumps({"id": user.id, "e": user.email})
 
+
 def send_verification(user):
-    link = url_for("auth.verify", token=make_verify_token(user), _external=True)
+    link = url_for(
+        "auth.verify",
+        token=make_verify_token(user),
+        _external=True,
+        _scheme="https"
+    )
+
+    body = (
+        f"Hello {user.full_name or user.username},\n\n"
+        "Welcome to Framefolio!\n"
+        "Please verify your email address using this link:\n\n"
+        f"{link}\n\n"
+        "This link expires in 24 hours.\n"
+        "If you did not create an account, ignore this email."
+    )
+
     try:
-        send_mail(user.email, "Verify your email", f"Welcome! Confirm your email address to activate your account:\n{link}\n\nThis link works for 24 hours. Ignore this email if you did not sign up.")
+        html = render_template(
+            "emails/verify_email.html",
+            username=user.full_name or user.username,
+            verify_url=link
+        )
+
+        send_mail(
+            user.email,
+            "Verify your email - Framefolio",
+            body,
+            html=html
+        )
+
     except Exception:
         current_app.logger.exception("Verification email failed")
 

@@ -311,6 +311,7 @@ def make_verify_token(user):
     return serializer("verify-email").dumps({"id": user.id, "e": user.email})
 
 
+
 def send_verification(user):
     link = url_for(
         "auth.verify",
@@ -319,8 +320,10 @@ def send_verification(user):
         _scheme="https"
     )
 
+    username = user.full_name or user.username
+
     body = (
-        f"Hello {user.full_name or user.username},\n\n"
+        f"Hello {username},\n\n"
         "Welcome to Framefolio!\n"
         "Please verify your email address using this link:\n\n"
         f"{link}\n\n"
@@ -331,19 +334,21 @@ def send_verification(user):
     try:
         html = render_template(
             "emails/verify_email.html",
-            username=user.full_name or user.username,
+            username=username,
             verify_url=link
         )
 
         send_mail(
             user.email,
-            "Verify your email - Framefolio",
+            "Verify your email address - Framefolio",
             body,
             html=html
         )
 
     except Exception:
-        current_app.logger.exception("Verification email failed")
+        current_app.logger.exception(
+            "Verification email failed"
+        )
 
 @auth.get("/auth/verify/<token>")
 def verify(token):

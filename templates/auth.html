@@ -1,9 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ title }}</title><link rel="stylesheet" href="/static/auth.css"></head>
+<html lang="en"><head>
+  
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }}</title>
+<link rel="icon" type="image/png"
+      href="{{ url_for('static', filename='favicon.png') }}">
+<link rel="stylesheet" href="/static/auth.css"></head>
 <body><main>
 <h1>{{ title }}</h1>
 {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% if social %}<a class="google" href="/auth/google">Continue with Google</a><p class="or">or use your email</p>{% endif %}
 {% for f in forms %}
 <form method="post" action="{{ f.action }}">
   {% if f.title %}<h2>{{ f.title }}</h2>{% endif %}

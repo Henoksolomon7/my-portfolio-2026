@@ -17,17 +17,22 @@ app.config.update(
     SECRET_KEY=os.environ["SECRET_KEY"],
     SQLALCHEMY_DATABASE_URI=os.environ["DATABASE_URL"],
     SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE="Strict",
+    SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.getenv("HTTPS") == "1",
     MAX_CONTENT_LENGTH=200 * 1024 * 1024,
     PERMANENT_SESSION_LIFETIME=timedelta(days=14),
     WTF_CSRF_CHECK_DEFAULT=False,
     RATELIMIT_STORAGE_URI=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
+    SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True, "pool_recycle": 280},
 )
-from extensions import db, migrate, csrf, limiter
-for extension in (db, csrf, limiter):
+from extensions import db, migrate, csrf, limiter, oauth
+for extension in (db, csrf, limiter, oauth):
     extension.init_app(app)
 migrate.init_app(app, db)
+if os.getenv("GOOGLE_CLIENT_ID") and os.getenv("GOOGLE_CLIENT_SECRET"):
+    oauth.register("google", client_id=os.environ["GOOGLE_CLIENT_ID"], client_secret=os.environ["GOOGLE_CLIENT_SECRET"],
+                   server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+                   client_kwargs={"scope": "openid email profile"})
 from models import User, Content, Inquiry, Portfolio
 from auth import auth, is_super_admin, current_user
 app.register_blueprint(auth)
@@ -118,6 +123,10 @@ def robots():
 Allow: /
 
 Disallow: /admin
+Disallow: /superadmin
+Disallow: /dashboard
+Disallow: /account
+Disallow: /auth/
 Disallow: /api/
 
 Sitemap: https://framefolio.kz.ci/sitemap.xml
@@ -215,7 +224,8 @@ def migrate_admin(email, username):
         print("A Super Admin already exists. Nothing changed.")
         return
     db.session.add(User(email=email, username=username, full_name="Administrator",
-                        role="super_admin", password_hash=os.environ["ADMIN_PASSWORD_HASH"]))
+                        role="super_admin", email_verified=True,
+                        password_hash=os.environ["ADMIN_PASSWORD_HASH"]))
     db.session.commit()
     print(f"Super Admin created: {email} (sign in with your existing admin password).")
 

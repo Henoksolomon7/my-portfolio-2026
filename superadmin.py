@@ -61,7 +61,7 @@ def users():
     page = max(1, request.args.get("page", 1, type=int))
     rows = query.order_by(User.created_at.desc()).limit(PER_PAGE).offset((page - 1) * PER_PAGE).all()
     return {"total": total, "perPage": PER_PAGE, "users": [
-        {"id": u.id, "name": u.full_name, "email": u.email, "username": u.username, "role": u.role, "active": u.is_active,
+        {"id": u.id, "name": u.full_name, "email": u.email, "username": u.username, "role": u.role, "active": u.is_active, "verified": u.email_verified,
          "hasPortfolio": published is not None, "published": bool(published), "storageMB": round(size / 1048576, 1),
          "joined": u.created_at.isoformat(), "lastLogin": u.last_login_at.isoformat() if u.last_login_at else None}
         for u, published, size in rows]}

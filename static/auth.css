@@ -10,3 +10,5 @@ button{background:#ff5c35;border:0;border-radius:8px;padding:11px;font:inherit;f
 .notice{background:#1e1412;border:1px solid #ff5c35;border-radius:8px;padding:10px 14px}
 nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#ff5c35}
 :focus-visible{outline:2px solid #ff5c35;outline-offset:2px}
+.google{display:block;text-align:center;background:#fff;color:#1f1f1f;border-radius:8px;padding:11px;font-weight:600;margin:16px 0 0}
+.or{text-align:center;color:#9b9ba3;margin:12px 0 0}

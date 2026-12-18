@@ -1,11 +1,11 @@
-import os, re, ssl, smtplib
+import os, re, ssl, smtplib, secrets
 from email.message import EmailMessage
 from functools import wraps
-from flask import Blueprint, render_template, request, redirect, session, url_for, flash, g, current_app
+from flask import Blueprint, render_template, request, redirect, session, url_for, flash, g, current_app, abort
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
-from extensions import db, csrf, limiter
+from extensions import db, csrf, limiter, oauth
 from models import User, now
 
 auth = Blueprint("auth", __name__)
@@ -14,6 +14,8 @@ SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{2,29}$")
 RESERVED = {"admin", "api", "auth", "account", "portfolio", "static", "login", "logout", "register",
             "dashboard", "settings", "root", "support", "www", "help", "billing", "pricing"}
 DUMMY = generate_password_hash("not-a-real-password")
+DISPOSABLE = {"mailinator.com", "10minutemail.com", "guerrillamail.com", "tempmail.com", "yopmail.com", "trashmail.com",
+              "throwawaymail.com", "sharklasers.com", "getnada.com", "dispostable.com", "maildrop.cc", "temp-mail.org"}
 
 @auth.before_request
 def protect():
@@ -39,7 +41,8 @@ def login_required(view):
     return wrapped
 
 def page(title, forms, links=(), status=200):
-    return render_template("auth.html", title=title, forms=forms, links=links), status
+    social = title in ("Sign in", "Create your account") and google_enabled()
+    return render_template("auth.html", title=title, forms=forms, links=links, social=social), status
 
 def form(action, title, fields, button, values=None):
     values = values or {}
@@ -52,8 +55,8 @@ def field(name, label, kind="text", auto=""):
 def password_error(password):
     return None if 10 <= len(password) <= 128 else "Use a password of 10 to 128 characters."
 
-def serializer():
-    return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="password-reset")
+def serializer(salt="password-reset"):
+    return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt=salt)
 
 def make_token(user):
     # The fingerprint changes with the password, so a used link stops working.
@@ -75,8 +78,14 @@ def send_mail(to, subject, body):
     message = EmailMessage()
     message["From"], message["To"], message["Subject"] = os.environ["MAIL_FROM"], to, subject
     message.set_content(body)
-    with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587"))) as smtp:
-        smtp.starttls(context=ssl.create_default_context())
+    port = int(os.getenv("SMTP_PORT", "587"))
+    context = ssl.create_default_context()
+    if port == 465:  # connection is encrypted from the start
+        smtp = smtplib.SMTP_SSL(host, port, context=context, timeout=15)
+    else:  # usually 587: start plain, then upgrade to an encrypted connection
+        smtp = smtplib.SMTP(host, port, timeout=15)
+        smtp.starttls(context=context)
+    with smtp:
         smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
         smtp.send_message(message)
 
@@ -95,12 +104,15 @@ def register():
     error = (None if values["full_name"] and len(values["full_name"]) <= 100 else "Enter your full name.") \
         or (None if SLUG.match(values["username"]) and values["username"] not in RESERVED else "Username must be 3 to 30 letters, numbers or hyphens, and not reserved.") \
         or (None if EMAIL.match(values["email"]) and len(values["email"]) <= 254 else "Enter a valid email.") \
+        or ("Please use your real email address, not a temporary one." if values["email"].rsplit("@", 1)[-1] in DISPOSABLE else None) \
         or password_error(password)
     if not error:
-        db.session.add(User(**values, password_hash=generate_password_hash(password)))
+        user = User(**values, password_hash=generate_password_hash(password))
+        db.session.add(user)
         try:
             db.session.commit()
-            flash("Account created. Please sign in.")
+            send_verification(user)
+            flash(f"Account created. We sent a verification link to {values['email']}. Open it to activate your account.")
             return redirect(url_for("auth.login"))
         except IntegrityError:
             db.session.rollback()
@@ -122,6 +134,9 @@ def login():
     if not (user and ok and user.is_active):
         flash("Wrong email or password, or the account is suspended.")
         return page("Sign in", [form("/auth/login", "", LOGIN, "Sign in", {"email": email})], links, 401)
+    if not user.email_verified:
+        flash("Please verify your email first. Check your inbox, or ask for a new link.")
+        return page("Sign in", [form("/auth/login", "", LOGIN, "Sign in", {"email": email})], links + [("Resend verification email", "/auth/resend")], 403)
     session.clear()
     session["uid"], session.permanent = user.id, True
     user.last_login_at = now()
@@ -162,6 +177,7 @@ def reset(token):
         error = password_error(password)
         if not error:
             user.password_hash = generate_password_hash(password)
+            user.email_verified = True  # following the emailed link proves the address
             db.session.commit()
             flash("Password changed. Please sign in.")
             return redirect(url_for("auth.login"))
@@ -212,3 +228,96 @@ def update_password():
         db.session.commit()
         flash("Password changed.")
     return redirect(url_for("auth.account"))
+
+def google_enabled():
+    return bool(os.getenv("GOOGLE_CLIENT_ID") and os.getenv("GOOGLE_CLIENT_SECRET"))
+
+def make_verify_token(user):
+    return serializer("verify-email").dumps({"id": user.id, "e": user.email})
+
+def send_verification(user):
+    link = url_for("auth.verify", token=make_verify_token(user), _external=True)
+    try:
+        send_mail(user.email, "Verify your email", f"Welcome! Confirm your email address to activate your account:\n{link}\n\nThis link works for 24 hours. Ignore this email if you did not sign up.")
+    except Exception:
+        current_app.logger.exception("Verification email failed")
+
+@auth.get("/auth/verify/<token>")
+def verify(token):
+    try:
+        data = serializer("verify-email").loads(token, max_age=86400)
+    except BadSignature:
+        data = None
+    user = db.session.get(User, data["id"]) if data else None
+    if not user or not user.is_active or user.email != data["e"]:
+        flash("This verification link is invalid or has expired.")
+        return page("Verify your email", [], [("Send me a new link", "/auth/resend")], 400)
+    user.email_verified = True
+    db.session.commit()
+    flash("Email verified. You can sign in now.")
+    return redirect(url_for("auth.login"))
+
+@auth.route("/auth/resend", methods=["GET", "POST"])
+@limiter.limit("3 per hour", methods=["POST"])
+def resend():
+    fields = [field("email", "Email", "email", "email")]
+    if request.method == "POST":
+        user = User.query.filter_by(email=request.form.get("email", "").strip().lower()).first()
+        if user and user.is_active and not user.email_verified:
+            send_verification(user)
+        flash("If that account needs verification, a new link is on its way.")
+    return page("Resend verification email", [form("/auth/resend", "", fields, "Send link")], [("Back to sign in", "/auth/login")])
+
+def sign_in(user):
+    user.last_login_at = now()
+    db.session.commit()  # new accounts get their ID here
+    session.clear()
+    session["uid"], session.permanent = user.id, True
+    return redirect("/superadmin" if user.role == "super_admin" else "/dashboard")
+
+def unique_username(email):
+    base = re.sub(r"[^a-z0-9-]", "", email.split("@")[0].lower().replace(".", "-").replace("_", "-"))[:24].strip("-")
+    base = base if len(base) >= 3 else (base + "creator")[:24]
+    name = base
+    while name in RESERVED or User.query.filter_by(username=name).first():
+        name = f"{base}-{secrets.randbelow(9000) + 1000}"
+    return name
+
+@auth.get("/auth/google")
+@limiter.limit("20 per hour")
+def google_start():
+    if not google_enabled():
+        abort(404)
+    return oauth.google.authorize_redirect(url_for("auth.google_callback", _external=True))
+
+@auth.get("/auth/google/callback")
+def google_callback():
+    if not google_enabled():
+        abort(404)
+    try:
+        info = oauth.google.authorize_access_token().get("userinfo") or {}
+    except Exception:
+        current_app.logger.exception("Google sign-in failed")
+        info = {}
+    sub, email = info.get("sub"), str(info.get("email") or "").lower()
+    if not sub or not email or info.get("email_verified") is not True:
+        flash("Google sign-in did not work, or Google has not confirmed your email. Please try again.")
+        return redirect(url_for("auth.login"))
+    user = User.query.filter_by(google_sub=sub).first() or User.query.filter_by(email=email).first()
+    if user is None:
+        user = User(email=email, username=unique_username(email), full_name=str(info.get("name") or "")[:100],
+                    password_hash=generate_password_hash(secrets.token_urlsafe(32)), email_verified=True, google_sub=sub, is_active=True)
+        db.session.add(user)
+    elif user.google_sub and user.google_sub != sub:
+        flash("This email is already linked to a different Google account.")
+        return redirect(url_for("auth.login"))
+    else:
+        user.google_sub = sub
+        if not user.email_verified:
+            # Anyone could have registered this address without owning it, so drop any password set before verification.
+            user.email_verified = True
+            user.password_hash = generate_password_hash(secrets.token_urlsafe(32))
+    if not user.is_active:
+        flash("This account is suspended.")
+        return redirect(url_for("auth.login"))
+    return sign_in(user)

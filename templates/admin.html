@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Studio Admin</title><meta name="csrf" content="{{ csrf_token() if creator else '' }}"><link rel="stylesheet" href="/static/admin.css"></head>
+<title>Studio Admin</title><meta name="csrf" content="{{ csrf_token() if creator else '' }}">
+<link rel="icon" type="image/png"
+      href="{{ url_for('static', filename='favicon.png') }}">
+<link rel="stylesheet" href="/static/admin.css"></head>
 <body>
 <form id="login" hidden>
   <h1>Studio Admin</h1><p>Sign in to manage your portfolio.</p>

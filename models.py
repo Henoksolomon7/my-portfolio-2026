@@ -11,6 +11,9 @@ class User(db.Model):
     username = db.Column(db.String(30), unique=True, nullable=False, index=True)
     full_name = db.Column(db.String(100), nullable=False, default="")
     password_hash = db.Column(db.String(255), nullable=False)
+    email_verified = db.Column(db.Boolean, nullable=False, default=False,
+                               server_default=db.text("true"))  # the server default only backfills accounts that existed before verification
+    google_sub = db.Column(db.String(64), unique=True, index=True)
     role = db.Column(db.String(20), nullable=False, default="creator")
     is_active = db.Column(db.Boolean, nullable=False, default=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=now)

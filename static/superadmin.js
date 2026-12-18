@@ -39,7 +39,7 @@ function userRow(u) {
   const badge = (text, cls) => h("span", { className: `badge ${cls}`, textContent: text });
   return h("tr", {},
     h("td", {}, u.name || "(no name)", h("small", { textContent: `${u.email} | @${u.username}` })),
-    h("td", {}, u.role === "super_admin" ? badge("Super Admin", "live") : badge(u.active ? "Active" : "Suspended", u.active ? "ok" : "bad")),
+    h("td", {}, u.role === "super_admin" ? badge("Super Admin", "live") : badge(u.active ? "Active" : "Suspended", u.active ? "ok" : "bad"), u.verified ? "" : badge("Unverified", "")),
     h("td", {}, u.hasPortfolio ? badge(u.published ? "Published" : "Private", u.published ? "live" : "") : "None yet"),
     h("td", { textContent: `${u.storageMB} MB` }), h("td", { textContent: date(u.joined) }), h("td", { textContent: date(u.lastLogin) }), h("td", {}, actions));
 }

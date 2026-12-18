@@ -145,6 +145,28 @@ def send_mail(to, subject, body, html=None):
 REGISTER = [field("full_name", "Full name", auto="name"), field("username", "Username (used in your portfolio link)", auto="username"),
             field("email", "Email", "email", "email"), field("password", "Password (10+ characters)", "password", "new-password")]
 
+@auth.get("/test-brevo")
+def test_brevo():
+    if not current_app.config.get("TESTING") and not current_app.debug:
+        abort(404)
+
+    response = httpx.get(
+        "https://api.brevo.com/v3/account",
+        headers={
+            "api-key": os.environ["BREVO_API_KEY"].strip(),
+            "accept": "application/json",
+        },
+        timeout=15,
+    )
+
+    current_app.logger.info(
+        "Brevo account test: %s - %s",
+        response.status_code,
+        response.text
+    )
+
+    return {"status": response.status_code}
+
 @auth.route("/auth/register", methods=["GET", "POST"])
 @limiter.limit("5 per hour", methods=["POST"])
 def register():

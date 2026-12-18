@@ -71,7 +71,42 @@ def read_token(token):
     return user if user and user.is_active and user.password_hash[-12:] == data["f"] else None
 
 
+
+
 def send_mail(to, subject, body, html=None):
+    brevo_key = os.getenv("BREVO_API_KEY")
+
+    # Production: Brevo API
+    if brevo_key:
+        content = {
+            "sender": {
+                "name": "Framefolio",
+                "email": os.environ["MAIL_FROM"]
+            },
+            "to": [{"email": to}],
+            "subject": subject,
+        }
+
+        if html:
+            content["htmlContent"] = html
+        else:
+            content["textContent"] = body
+
+        response = httpx.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={
+                "api-key": brevo_key,
+                "Content-Type": "application/json",
+                "accept": "application/json",
+            },
+            json=content,
+            timeout=15,
+        )
+
+        response.raise_for_status()
+        return
+
+    # Local development: existing Gmail SMTP
     host = os.getenv("SMTP_HOST")
 
     if not host:
@@ -82,11 +117,8 @@ def send_mail(to, subject, body, html=None):
     message["From"] = os.environ["MAIL_FROM"]
     message["To"] = to
     message["Subject"] = subject
-
-    # Plain-text version
     message.set_content(body)
 
-    # HTML version (optional)
     if html:
         message.add_alternative(html, subtype="html")
 
@@ -94,7 +126,9 @@ def send_mail(to, subject, body, html=None):
     context = ssl.create_default_context()
 
     if port == 465:
-        smtp = smtplib.SMTP_SSL(host, port, context=context, timeout=15)
+        smtp = smtplib.SMTP_SSL(
+            host, port, context=context, timeout=15
+        )
     else:
         smtp = smtplib.SMTP(host, port, timeout=15)
         smtp.starttls(context=context)
@@ -105,6 +139,7 @@ def send_mail(to, subject, body, html=None):
             os.environ["SMTP_PASSWORD"]
         )
         smtp.send_message(message)
+
 
 
 REGISTER = [field("full_name", "Full name", auto="name"), field("username", "Username (used in your portfolio link)", auto="username"),
@@ -367,3 +402,5 @@ def google_callback():
         flash("This account is suspended.")
         return redirect(url_for("auth.login"))
     return sign_in(user)
+
+
